@@ -267,7 +267,7 @@
           </button>
 
           <!-- Privacy Quick Toggle -->
-          <button id="privacy-toggle-btn" type="button" class="btn-secondary !px-2.5 !py-2 text-xs" title="Sembunyi/Papar info privasi kitaran">
+          <button id="privacy-toggle-btn" type="button" class="btn-secondary !px-2.5 !py-2 text-xs" title="Sorok/Papar jumlah wang & info kitaran">
             <span id="privacy-toggle-icon"></span>
           </button>
 
@@ -463,11 +463,16 @@
         const dt = parseISO(isoStr);
         return `${dt.getDate()} ${MONTHS_SHORT_MS[dt.getMonth()]}`;
       }
+      // Pilihan sorok jumlah disimpan pada telefon ini sahaja
+      let hideAmounts = false;
+      try { hideAmounts = localStorage.getItem('kk_hide') === '1'; } catch (e) {}
       function fmtRM(val) {
+        if (hideAmounts) return 'RM ••••';
         const n = Number(val) || 0;
         return (n < 0 ? '-RM ' : 'RM ') + Math.abs(n).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       }
       function fmtRM0(val) {
+        if (hideAmounts) return 'RM ••••';
         const n = Number(val) || 0;
         return (n < 0 ? '-RM ' : 'RM ') + Math.round(Math.abs(n)).toLocaleString('en-MY');
       }
@@ -986,7 +991,7 @@
         `;
 
         document.getElementById('current-month-label').textContent = `${MONTHS_SHORT_MS[state.viewMonth]} ${state.viewYear}`;
-        document.getElementById('privacy-toggle-icon').innerHTML = s.privacyBlurSummary ? ICONS.eyeOff : ICONS.eye;
+        document.getElementById('privacy-toggle-icon').innerHTML = hideAmounts ? ICONS.eyeOff : ICONS.eye;
 
         const renderPillTabs = (targetId) => {
           const el = document.getElementById(targetId);
@@ -1026,7 +1031,7 @@
         const hLeave = getLeaveStats('suami');
         const wLeave = getLeaveStats('isteri');
         const cycle = getCycleSummary();
-        const blurCls = state.data.settings.privacyBlurSummary ? 'privacy-blur' : '';
+        const blurCls = hideAmounts ? 'privacy-blur' : '';
 
         const prevDt = new Date(state.viewYear, state.viewMonth - 1, 1);
         const prevExp = getMonthExpenses(getMonthKey(prevDt.getFullYear(), prevDt.getMonth())).reduce((s, e) => s + Number(e.amount), 0);
@@ -2581,7 +2586,7 @@
         state.viewMonth++; if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear++; } render();
       });
       document.getElementById('privacy-toggle-btn').addEventListener('click', () => {
-        state.data.settings.privacyBlurSummary = !state.data.settings.privacyBlurSummary; saveData(); render();
+        hideAmounts = !hideAmounts; try { localStorage.setItem('kk_hide', hideAmounts ? '1' : '0'); } catch (e) {} render();
       });
       document.getElementById('open-settings-btn').addEventListener('click', () => { state.settingsTab = 'profil'; openSettingsModal(); });
       document.getElementById('import-file-input').addEventListener('change', (e) => {
