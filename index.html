@@ -1733,6 +1733,12 @@
               </div>
             ` : state.leaveSubView === 'kalendar' ? `
               <div class="soft-card p-3.5 sm:p-5">
+                <div class="flex items-center gap-2 mb-3">
+                  <button type="button" data-cal-step="-1" class="btn-secondary !px-3" aria-label="Bulan sebelum">‹</button>
+                  <select id="cal-month" class="input-base flex-1" aria-label="Bulan">${MONTHS_MS.map((n, i) => `<option value="${i}" ${i === state.viewMonth ? 'selected' : ''}>${n}</option>`).join('')}</select>
+                  <select id="cal-year" class="input-base" style="width:auto" aria-label="Tahun">${[...new Set([2026, 2027, 2028, state.viewYear])].sort().map(y => `<option ${y === state.viewYear ? 'selected' : ''}>${y}</option>`).join('')}</select>
+                  <button type="button" data-cal-step="1" class="btn-secondary !px-3" aria-label="Bulan seterusnya">›</button>
+                </div>
                 <div class="flex items-center justify-between gap-2 mb-2"><p class="text-xs font-bold">${hijriLabel}</p><select id="negeri-select" class="input-base" style="width:auto">${Object.keys(CAL2027.s).map(n => `<option ${myState() === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
                 <p class="text-xs text-[var(--muted-foreground)] mb-3">No. kecil = tarikh Hijri · garis biru = cuti sekolah. Ketik tarikh untuk tambah cuti.</p>
                 <div class="grid grid-cols-7 gap-1 mb-1.5 text-center text-xs font-bold text-[var(--muted-foreground)]">${DAYS_SHORT_MS.map(d => `<div class="py-1">${d}</div>`).join('')}</div>
@@ -2097,6 +2103,10 @@
           saveData(); render(); showToast('Cuti umum dipadam', 'info', () => { state.data.publicHolidays.push(backup); saveData(); render(); });
         }));
 
+        const goMonth = (y, m) => { const d = new Date(y, m, 1); state.viewYear = d.getFullYear(); state.viewMonth = d.getMonth(); render(); };
+        document.querySelectorAll('[data-cal-step]').forEach(b => b.addEventListener('click', () => goMonth(state.viewYear, state.viewMonth + Number(b.dataset.calStep))));
+        const calMonth = document.getElementById('cal-month'), calYear = document.getElementById('cal-year');
+        if (calMonth) [calMonth, calYear].forEach(el => el.addEventListener('change', () => goMonth(Number(calYear.value), Number(calMonth.value))));
         const negeriSel = document.getElementById('negeri-select');
         if (negeriSel) negeriSel.addEventListener('change', () => { state.data.settings.negeri = negeriSel.value; saveData(); render(); });
 
